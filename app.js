@@ -104,14 +104,18 @@
     var from = $(current()), to = $(id);
     if (!to || from === to) return;
     to.hidden = false;
-    to.classList.remove("is-push-in", "is-pop-out", "is-fade-in");
+    to.classList.remove("is-push-in", "is-push-under", "is-pop-out", "is-pop-under", "is-fade-in");
     if (how === "push") {
+      // native push: the current screen drifts left and dims under the incoming one
       to.classList.add("is-push-in");
-      setTimeout(function () { to.classList.remove("is-push-in"); from.hidden = true; }, 340);
+      from.classList.add("is-push-under");
+      setTimeout(function () { to.classList.remove("is-push-in"); from.classList.remove("is-push-under"); from.hidden = true; }, 400);
     } else if (how === "pop") {
+      // native pop: the screen underneath slides in from the left as the top one leaves
       from.style.zIndex = 2;
       from.classList.add("is-pop-out");
-      setTimeout(function () { from.classList.remove("is-pop-out"); from.style.zIndex = ""; from.hidden = true; }, 300);
+      to.classList.add("is-pop-under");
+      setTimeout(function () { from.classList.remove("is-pop-out"); from.style.zIndex = ""; from.hidden = true; to.classList.remove("is-pop-under"); }, 400);
     } else {
       to.classList.add("is-fade-in");
       from.hidden = true;

@@ -39,8 +39,21 @@ html.bog-sheet-locked .screen__body { overflow: hidden; }
 @keyframes pushIn  { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes popOut  { from { transform: none; } to { transform: translateX(100%); } }
 @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
-.screen.is-push-in { animation: pushIn .32s cubic-bezier(.2, 0, 0, 1) both; z-index: 2; box-shadow: -8px 0 24px rgba(0, 0, 0, .06); }
-.screen.is-pop-out { animation: popOut .28s cubic-bezier(.3, 0, .8, .15) both; z-index: 2; }
+/* Forward = native iOS push (mirror of the pop below): the new screen slides in from the right with its
+   edge shadow, the current one drifts 30% left underneath and dims slightly. */
+@keyframes pushUnder { from { transform: none; } to { transform: translateX(-30%); } }
+@keyframes pushDim   { from { opacity: 0; } to { opacity: .12; } }
+.screen.is-push-in { animation: pushIn .38s cubic-bezier(.32, .72, 0, 1) both; z-index: 2; box-shadow: -8px 0 24px rgba(0, 0, 0, .08); }
+.screen.is-push-under { animation: pushUnder .38s cubic-bezier(.32, .72, 0, 1) both; }
+.screen.is-push-under::after { content: ""; position: absolute; inset: 0; z-index: 10; pointer-events: none; background: var(--support-overlay-canvas); opacity: 0; animation: pushDim .38s cubic-bezier(.32, .72, 0, 1) both; }
+/* Back = native iOS pop: the top screen slides off to the right with its edge shadow, the screen
+   underneath comes in from -30% (parallax) while a light dim on it fades out. One easing for both. */
+@keyframes popUnder { from { transform: translateX(-30%); } to { transform: none; } }
+@keyframes popDim   { from { opacity: .12; } to { opacity: 0; } }
+.screen.is-pop-out { animation: popOut .38s cubic-bezier(.32, .72, 0, 1) both; z-index: 2; box-shadow: -8px 0 24px rgba(0, 0, 0, .08); }
+.screen.is-pop-under { animation: popUnder .38s cubic-bezier(.32, .72, 0, 1) both; }
+.screen.is-pop-under::after { content: ""; position: absolute; inset: 0; z-index: 10; pointer-events: none; background: var(--support-overlay-canvas); opacity: 0; animation: popDim .38s cubic-bezier(.32, .72, 0, 1) both; }
+@media (prefers-reduced-motion: reduce) { .screen.is-push-in, .screen.is-push-under, .screen.is-push-under::after, .screen.is-pop-out, .screen.is-pop-under, .screen.is-pop-under::after { animation-duration: .01s; } }
 .screen.is-fade-in { animation: fadeIn .18s ease both; }
 
 /* Tab bars float over the bottom of the screen */
